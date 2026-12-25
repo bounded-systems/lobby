@@ -1,4 +1,4 @@
-# vault — a schema-first corpus
+# lobby — a schema-first corpus
 
 A knowledge corpus where **every note conforms to a contract**. Notes are typed;
 drafts are publish-ready by construction. (A local LLM over it is optional — the
