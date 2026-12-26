@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // validate.mjs — schema-first gate: every note conforms to its type's contract.
-// A note's `type` selects contract/<type>.schema.json (default: note). Dep-free,
+// A note's `type` selects its contract through CONTRACT below (default: note). Dep-free,
 // same boundary discipline as bdelanghe/site and fold-engine. Run: node validate.mjs
 import { readFile, readdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -38,20 +38,25 @@ function check(schema, data, path, errs) {
   }
 }
 
+// The four types README names, each mapped to its contract file. Any other type fails.
+const CONTRACT = new Map([["note", "note"], ["concept", "note"], ["project", "note"], ["post", "post"]]);
 const schemas = {};
 const loadSchema = async (t) => (schemas[t] ??= JSON.parse(await readFile(join(root, "contract", `${t}.schema.json`), "utf8")));
 
 let files = 0, bad = 0;
 for (const d of SCAN) {
   let entries = [];
-  try { entries = await readdir(join(root, d), { recursive: true }); } catch { continue; }
+  try { entries = await readdir(join(root, d), { recursive: true }); } catch { console.error(`✗ ${d}/: cannot read folder`); bad++; continue; }
   for (const f of entries) {
     if (!f.endsWith(".md")) continue;
     files++;
     const fm = parseFrontmatter(await readFile(join(root, d, f), "utf8"));
     if (!fm) { console.error(`✗ ${d}/${f}: no frontmatter`); bad++; continue; }
     const t = fm.type || "note";
-    let schema; try { schema = await loadSchema(t); } catch { console.error(`✗ ${d}/${f}: no contract for type '${t}'`); bad++; continue; }
+    const c = CONTRACT.get(t);
+    if (!c) { console.error(`✗ ${d}/${f}: no contract for type '${t}'`); bad++; continue; }
+    if (d === "drafts" && t !== "post") { console.error(`✗ ${d}/${f}: a draft must be type 'post', got '${t}'`); bad++; continue; }
+    let schema; try { schema = await loadSchema(c); } catch { console.error(`✗ ${d}/${f}: no contract for type '${t}'`); bad++; continue; }
     const errs = [];
     check(schema, fm, `${d}/${f}`, errs);
     if (errs.length) { bad++; for (const e of errs) console.error(`✗ ${e}`); }
