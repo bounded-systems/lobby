@@ -9,7 +9,7 @@ Each note declares a `type`; its `type` selects a contract in `contract/`:
 - `type: note | concept | project` → `contract/note.schema.json` (loose knowledge base)
 - `type: post` → `contract/post.schema.json` (strict; mirrors the blog's contract + a routing `target`)
 
-`node validate.mjs` (and CI, `.github/workflows/validate.yml`) **fails any note that doesn't conform** — the same invalid-states-unrepresentable boundary as `bdelanghe/site` and `fold-engine`.
+`node validate.mjs` (and CI, `.github/workflows/standard.yml`) **fails any note that doesn't conform** — the same invalid-states-unrepresentable boundary as `bdelanghe/site` and `fold-engine`.
 
 ## Structure
 - `notes/` — the knowledge base (typed notes)
